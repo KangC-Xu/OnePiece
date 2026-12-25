@@ -4,7 +4,7 @@ English · [简体中文](README.zh-CN.md) · [Back to OnePiece](../README.md)
 
 How much of a height reading comes from the part, and how much comes from the tilt of the table? These standalone Python examples use synthetic geometry and datasets bundled with scikit-learn. The Qt application and model weights are optional for the repository as a whole. None of the scripts below need them.
 
-![Fit a reference plane to a tilted point cloud and compare the three terrace heights](steps.svg)
+[![Fit a reference plane to a tilted point cloud and compare the three terrace heights](https://cdn.jsdelivr.net/gh/KangC-Xu/OnePiece@df01894/experiments/steps.svg)](steps.svg)
 
 ## Reproduce the results
 

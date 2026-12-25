@@ -6,7 +6,7 @@
 
 [下载 Windows x64 版](https://github.com/KangC-Xu/OnePiece/releases/latest) · [构建依赖](doc/dependencies.zh-CN.md) · [独立 QML 示例](examples/qml-canny/README.zh-CN.md) · [自动测试](tests/plugin_smoke.cpp)
 
-![真实运行界面，示例图中的三个图形均被绿色轮廓包围](doc/screenshots/2026-12-25-contours.png)
+[![真实运行界面，示例图中的三个图形均被绿色轮廓包围](https://cdn.jsdelivr.net/gh/KangC-Xu/OnePiece@df01894/doc/screenshots/2026-12-25-contours.png)](doc/screenshots/2026-12-25-contours.png)
 
 ## 试一试
 
@@ -39,7 +39,7 @@
 
 ## 结构
 
-![OnePiece 架构：Qt 宿主、统一契约和三个算法插件](doc/architecture.zh-CN.svg)
+[![OnePiece 架构：Qt 宿主、统一契约和三个算法插件](https://cdn.jsdelivr.net/gh/KangC-Xu/OnePiece@df01894/doc/architecture.zh-CN.svg)](doc/architecture.zh-CN.svg)
 
 ```text
 app/           Qt 应用、插件发现与算法执行

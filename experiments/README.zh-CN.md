@@ -4,7 +4,7 @@
 
 测出来的高度差，有多少来自工件，又有多少来自台面倾斜？下面三个独立的 Python 实验使用合成几何数据和 scikit-learn 自带数据集，无需 Qt 或模型权重。
 
-![先拟合参考面，再测量三个台阶相对于基准的高度](steps.zh-CN.svg)
+[![先拟合参考面，再测量三个台阶相对于基准的高度](https://cdn.jsdelivr.net/gh/KangC-Xu/OnePiece@df01894/experiments/steps.zh-CN.svg)](steps.zh-CN.svg)
 
 ## 复现方法
 

@@ -6,7 +6,7 @@ English · [简体中文](README.zh-CN.md)
 
 [Windows x64 release](https://github.com/KangC-Xu/OnePiece/releases/latest) · [Build dependencies](doc/dependencies.md) · [Standalone QML demo](examples/qml-canny/) · [Regression tests](tests/plugin_smoke.cpp)
 
-![The running application with three green outlines and a count of three](doc/screenshots/2026-12-25-contours.png)
+[![The running application with three green outlines and a count of three](https://cdn.jsdelivr.net/gh/KangC-Xu/OnePiece@df01894/doc/screenshots/2026-12-25-contours.png)](doc/screenshots/2026-12-25-contours.png)
 
 ## Try the experiment
 
@@ -39,7 +39,7 @@ This is a personal learning project. Height-map sampling uses image intensity, n
 
 ## Architecture
 
-![OnePiece architecture: Qt host, shared contract, and three algorithm plugins](doc/architecture.svg)
+[![OnePiece architecture: Qt host, shared contract, and three algorithm plugins](https://cdn.jsdelivr.net/gh/KangC-Xu/OnePiece@df01894/doc/architecture.svg)](doc/architecture.svg)
 
 ```text
 app/           Qt application, plugin discovery, and execution
