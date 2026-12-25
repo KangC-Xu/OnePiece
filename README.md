@@ -1,12 +1,25 @@
-# OnePiece
+# OnePiece · Vision algorithm workbench
 
 English · [简体中文](README.zh-CN.md)
 
-**A C++17 / Qt 6 algorithm plugin workbench for learning machine vision and desktop software engineering.**
+**Three shapes, one threshold. Why does the circle disappear first?** Run a contour experiment in a C++17 and Qt 6 desktop app. See the source image, outlines and count side by side.
 
-Load an image, select an algorithm, adjust its parameters, and inspect the result. OnePiece separates the Qt Widgets application from algorithm implementations through a shared plugin contract and factory interface.
+[Windows x64 release](https://github.com/KangC-Xu/OnePiece/releases/latest) · [Build dependencies](doc/dependencies.md) · [Standalone QML demo](examples/qml-canny/) · [Regression tests](tests/plugin_smoke.cpp)
 
-![OnePiece running the traditional vision plugin on a synthetic example image](doc/screenshots/2026-10-19-onepiece.png)
+![The running application with three green outlines and a count of three](doc/screenshots/2026-12-25-contours.png)
+
+## Try the experiment
+
+Extract the archive and launch `AlgorithmTeachingPlatform.exe`. Click the yellow **运行轮廓示例** button to load the sample. Change **阈值** on the left, then click the green **运行当前算法** button. Clicking the yellow button again resets the threshold to 120.
+
+| Threshold | Shapes left | External contours |
+| ---: | --- | ---: |
+| 120 | Rounded rectangle, circle, bar | 3 |
+| 165 | Rounded rectangle, bar | 2 |
+| 180 | Rounded rectangle | 1 |
+| 245 | None | 0 |
+
+The cyan circle converts to a darker gray than the orange bar. The plugin keeps pixels brighter than the threshold and traces their outer boundaries. These counts apply to [the 640 × 480 sample](examples/shapes.png). The regression test loads the compiled plugins and checks each count.
 
 ## What it demonstrates
 
@@ -49,12 +62,13 @@ git clone https://github.com/KangC-Xu/OnePiece.git
 cd OnePiece
 cmake --preset default "-DCMAKE_PREFIX_PATH=C:/Qt/6.10.1/msvc2022_64"
 cmake --build --preset release
+ctest --test-dir build -C Release --output-on-failure
 .\build\app\AlgorithmTeachingPlatform.exe
 ```
 
-Adjust the Qt path to your installation. To keep dependencies outside the checkout, add `-DATP_THIRD_PARTY_DIR=C:/dev/onepiece-dependencies` to the configure command; the directory must use the layout in the dependency guide.
+Adjust the Qt path to your installation. To keep dependencies outside the checkout, add `-DATP_THIRD_PARTY_DIR=C:/dev/onepiece-dependencies` to the configure command. The directory must use the layout in the dependency guide.
 
-The build uses the existing Windows MSVC setup and release libraries. Linux, macOS, and Debug builds have not been validated. Qt deployment runs automatically; the application expects the Visual C++ x64 runtime to be installed.
+The build uses the existing Windows MSVC setup and release libraries. Linux, macOS, and Debug builds have not been validated. Qt deployment runs automatically. The application expects the Visual C++ x64 runtime to be installed.
 
 ## Try it
 

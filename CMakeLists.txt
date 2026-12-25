@@ -65,3 +65,8 @@ add_subdirectory(plugins/traditional_vision)
 add_subdirectory(plugins/point_cloud)
 add_subdirectory(plugins/deep_learning)
 add_subdirectory(app)
+
+include(CTest)
+if (BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

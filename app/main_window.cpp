@@ -12,6 +12,7 @@
 #include <QMessageBox>
 #include <QSpinBox>
 #include <QSplitter>
+#include <QStyleHints>
 
 namespace
 {
@@ -45,8 +46,27 @@ MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
     , _runner(&_pluginLoader, this)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+#endif
+    QApplication::setStyle(QStringLiteral("Fusion"));
     resize(1280, 820);
-    setWindowTitle(QStringLiteral("算法插件教学平台"));
+    setWindowTitle(QStringLiteral("OnePiece · 视觉算法工作台"));
+    setStyleSheet(QStringLiteral(
+        "QMainWindow {background:#f8f8f4;} QSplitter::handle {background:#d3dfe1;}"
+        "QWidget {font-family:'Microsoft YaHei UI'; font-size:14px; color:#173955;}"
+        "QComboBox, QLineEdit, QSpinBox, QDoubleSpinBox, QTextEdit, QScrollArea {"
+        "background:#ffffff; color:#173955; border:1px solid #b7cbd0; border-radius:5px; padding:5px;}"
+        "QAbstractItemView {background:#ffffff; color:#173955; selection-background-color:#096d68; selection-color:white;}"
+        "QPushButton {border:1px solid #abc3ca; background:#ffffff; padding:7px; border-radius:6px;}"
+        "QPushButton:hover {background:#dbf0ea;}"
+        "QPushButton:pressed {background:#c5e2dd;}"
+        "QPushButton:disabled {color:#84929c;}"
+        "QPushButton#runSample {background:#ffda98; border-color:#f2bf69; font-weight:600;}"
+        "QPushButton#runSample:hover {background:#ffcb75;}"
+        "QPushButton#runAlgorithm {background:#086e69; color:white; font-weight:600;}"
+        "QPushButton#runAlgorithm:hover {background:#075951;}"
+        "QTextEdit {padding:9px; font-size:13px;}"));
 
     auto* splitter = new QSplitter(Qt::Horizontal, this);
     splitter->addWidget(buildLeftPanel());
@@ -102,12 +122,19 @@ QWidget* MainWindow::buildCenterPanel()
     connect(chooseButton, &QPushButton::clicked, this, &MainWindow::chooseImage);
 
     _runButton = new QPushButton(QStringLiteral("运行当前算法"), panel);
+    _runButton->setObjectName(QStringLiteral("runAlgorithm"));
     _runButton->setMinimumHeight(42);
     connect(_runButton, &QPushButton::clicked, this, &MainWindow::runCurrentAlgorithm);
 
     layout->addWidget(createTitle(QStringLiteral("3. 输入图像")));
     layout->addWidget(_inputImageLabel, 1);
-    layout->addWidget(chooseButton);
+    auto* sampleButton = new QPushButton(QStringLiteral("运行轮廓示例"), panel);
+    sampleButton->setObjectName(QStringLiteral("runSample"));
+    connect(sampleButton, &QPushButton::clicked, this, &MainWindow::runSample);
+    auto* actions = new QHBoxLayout;
+    actions->addWidget(chooseButton);
+    actions->addWidget(sampleButton);
+    layout->addLayout(actions);
     layout->addSpacing(8);
     layout->addWidget(createTitle(QStringLiteral("4. 执行")));
     layout->addWidget(_runButton);
@@ -139,7 +166,7 @@ void MainWindow::reloadPlugins()
     QStringList errors;
     const int count = _pluginLoader.scan(pluginDirPath(), &errors);
 
-    appendLog(QStringLiteral("扫描插件目录：%1").arg(pluginDirPath()));
+    appendLog(QStringLiteral("扫描程序目录下的 plugins 文件夹"));
     appendLog(QStringLiteral("已加载插件数量：%1").arg(count));
     for (const QString& line : _pluginLoader.pluginNamesForLog()) {
         appendLog(QStringLiteral("  - %1").arg(line));
@@ -193,10 +220,13 @@ void MainWindow::rebuildParamForm(const atp::AlgorithmMeta& meta)
     }
 
     _paramPanel = new QWidget(_paramScrollArea);
+    _paramPanel->setObjectName(QStringLiteral("parameters"));
+    _paramPanel->setStyleSheet(QStringLiteral("QWidget#parameters {background:#ffffff;}"));
     _paramLayout = new QVBoxLayout(_paramPanel);
-    _paramLayout->setContentsMargins(0, 0, 0, 0);
+    _paramLayout->setContentsMargins(8, 12, 8, 8);
 
     auto* form = new QFormLayout();
+    form->setVerticalSpacing(12);
     form->setLabelAlignment(Qt::AlignLeft);
 
     for (const atp::ParamMeta& param : meta.params) {
@@ -206,6 +236,7 @@ void MainWindow::rebuildParamForm(const atp::AlgorithmMeta& meta)
         case atp::ParamEditor::Int:
         {
             auto* spin = new QSpinBox(_paramPanel);
+            spin->setButtonSymbols(QAbstractSpinBox::PlusMinus);
             spin->setRange(param.minValue.isValid() ? param.minValue.toInt() : -999999,
                            param.maxValue.isValid() ? param.maxValue.toInt() : 999999);
             spin->setSingleStep(param.stepValue.isValid() ? param.stepValue.toInt() : 1);
@@ -217,6 +248,7 @@ void MainWindow::rebuildParamForm(const atp::AlgorithmMeta& meta)
         {
             auto* spin = new QDoubleSpinBox(_paramPanel);
             spin->setDecimals(3);
+            spin->setButtonSymbols(QAbstractSpinBox::PlusMinus);
             spin->setRange(param.minValue.isValid() ? param.minValue.toDouble() : -999999.0,
                            param.maxValue.isValid() ? param.maxValue.toDouble() : 999999.0);
             spin->setSingleStep(param.stepValue.isValid() ? param.stepValue.toDouble() : 0.1);
@@ -256,6 +288,7 @@ void MainWindow::rebuildParamForm(const atp::AlgorithmMeta& meta)
         }
 
         editor->setToolTip(param.hint);
+        editor->setObjectName(param.key);
         _paramEditors.insert(param.key, editor);
         form->addRow(param.name, editor);
     }
@@ -277,21 +310,49 @@ void MainWindow::chooseImage()
         return;
     }
 
+    loadImage(path);
+}
+
+bool MainWindow::loadImage(const QString& path)
+{
     QImageReader reader(path);
     reader.setAutoTransform(true);
     const QImage image = reader.read();
     if (image.isNull()) {
         QMessageBox::warning(this, QStringLiteral("读取失败"), QStringLiteral("图片读取失败：%1").arg(path));
-        return;
+        return false;
     }
 
     _currentImagePath = path;
     _currentImage = image;
     setImagePreview(image);
     appendLog(QStringLiteral("输入图片：%1，尺寸：%2 x %3")
-                  .arg(path)
+                  .arg(QDir(QCoreApplication::applicationDirPath()).relativeFilePath(path))
                   .arg(image.width())
                   .arg(image.height()));
+    return true;
+}
+
+void MainWindow::runSample()
+{
+    const int index = _algorithmBox->findData(QStringLiteral("traditional_vision"));
+    if (index < 0) {
+        appendLog(QStringLiteral("轮廓示例需要传统视觉插件。"));
+        return;
+    }
+    const auto sample = QDir(QCoreApplication::applicationDirPath()).filePath("examples/shapes.png");
+    if (!loadImage(sample))
+        return;
+    _algorithmBox->setCurrentIndex(index);
+    auto* method = qobject_cast<QComboBox*>(_paramEditors.value(QStringLiteral("method")));
+    auto* threshold = qobject_cast<QSpinBox*>(_paramEditors.value(QStringLiteral("threshold")));
+    if (!method || !threshold || method->findData(QStringLiteral("contour")) < 0) {
+        appendLog(QStringLiteral("当前插件未提供轮廓示例所需的参数。"));
+        return;
+    }
+    method->setCurrentIndex(method->findData(QStringLiteral("contour")));
+    threshold->setValue(120);
+    runCurrentAlgorithm();
 }
 
 void MainWindow::runCurrentAlgorithm()
@@ -345,7 +406,11 @@ void MainWindow::setResultPreview(const QImage& image)
 
 void MainWindow::appendLog(const QString& text)
 {
-    _logEdit->append(text);
+    _logEdit->moveCursor(QTextCursor::End);
+    if (!_logEdit->document()->isEmpty())
+        _logEdit->insertPlainText(QStringLiteral("\n"));
+    _logEdit->insertPlainText(text);
+    _logEdit->ensureCursorVisible();
 }
 
 void MainWindow::appendNotes(const atp::AlgorithmResult& result)

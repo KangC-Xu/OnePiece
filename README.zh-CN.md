@@ -1,12 +1,25 @@
-# OnePiece
+# OnePiece · 视觉算法工作台
 
 [English](README.md) · 简体中文
 
-**使用 C++17 / Qt 6 编写的算法插件学习平台，实践机器视觉算法与桌面软件开发。**
+**一张图上有三个图形。把阈值调高，为什么圆先消失？** 打开 OnePiece，点一次「运行轮廓示例」，观察原图、绿色轮廓和日志里的数量。
 
-选择图像、切换算法、调整参数，再查看处理结果。平台通过统一的插件接口和工厂接口，把 Qt Widgets 界面与具体算法分开。
+[下载 Windows x64 版](https://github.com/KangC-Xu/OnePiece/releases/latest) · [构建依赖](doc/dependencies.zh-CN.md) · [独立 QML 示例](examples/qml-canny/README.zh-CN.md) · [自动测试](tests/plugin_smoke.cpp)
 
-![OnePiece 使用传统视觉插件处理合成示例图](doc/screenshots/2026-10-19-onepiece.png)
+![真实运行界面，示例图中的三个图形均被绿色轮廓包围](doc/screenshots/2026-12-25-contours.png)
+
+## 试一试
+
+解压后运行 `AlgorithmTeachingPlatform.exe`，点击「运行轮廓示例」。修改左侧的「阈值」，再点「运行当前算法」。再次点击示例按钮会重置为 120。
+
+| 阈值 | 保留下来的图形 | 外轮廓数量 |
+| ---: | --- | ---: |
+| 120 | 圆角矩形、圆、横条 | 3 |
+| 165 | 圆角矩形、横条 | 2 |
+| 180 | 圆角矩形 | 1 |
+| 245 | 无 | 0 |
+
+虽然圆和横条的颜色都很鲜明，灰度转换后圆的亮度低于横条。插件只保留灰度大于阈值的像素，再提取外轮廓。这四个结果来自 [640 × 480 合成图](examples/shapes.png)，测试会加载编译后的插件，逐个核对计数。
 
 ## 实现内容
 
@@ -49,6 +62,7 @@ git clone https://github.com/KangC-Xu/OnePiece.git
 cd OnePiece
 cmake --preset default "-DCMAKE_PREFIX_PATH=C:/Qt/6.10.1/msvc2022_64"
 cmake --build --preset release
+ctest --test-dir build -C Release --output-on-failure
 .\build\app\AlgorithmTeachingPlatform.exe
 ```
 

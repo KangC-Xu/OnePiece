@@ -25,10 +25,12 @@ public:
 private slots:
     void reloadPlugins();
     void chooseImage();
+    void runSample();
     void runCurrentAlgorithm();
     void onAlgorithmChanged(int index);
 
 private:
+    bool loadImage(const QString& path);
     QWidget* buildLeftPanel();
     QWidget* buildCenterPanel();
     QWidget* buildRightPanel();

@@ -67,3 +67,7 @@ if (EXISTS "${QT_DEPLOY_EXECUTABLE}")
         COMMENT "部署 Qt 运行库"
     )
 endif()
+
+# 让构建目录和发行包都能直接打开同一张示例图。
+file(MAKE_DIRECTORY "${ATP_APP_DIR}/examples")
+configure_file("${PROJECT_SOURCE_DIR}/examples/shapes.png" "${ATP_APP_DIR}/examples/shapes.png" COPYONLY)

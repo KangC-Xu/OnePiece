@@ -1,0 +1,56 @@
+name: Windows build and tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06
+        with:
+          version: '6.10.1'
+          arch: win64_msvc2022_64
+      - name: Prepare OpenCV and ONNX Runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $deps = "$env:RUNNER_TEMP/onepiece"
+          New-Item -ItemType Directory -Path $deps | Out-Null
+          Set-Location $deps
+          Invoke-WebRequest 'https://github.com/opencv/opencv/releases/download/4.9.0/opencv-4.9.0-windows.exe' -OutFile cv.exe
+          if ((Get-FileHash cv.exe).Hash -ne 'FEFDDFF0623FBD5A6FA0CECB9BCCD4B822478354E6C587EBB6E40AB09DACBA51') { throw 'OpenCV checksum' }
+          7z x cv.exe '-oarchive' -y | Out-Null
+          if ($LASTEXITCODE) { throw 'OpenCV archive' }
+          New-Item -ItemType Directory -Path opencv/bin,opencv/lib,onnxruntime/bin,onnxruntime/lib | Out-Null
+          Copy-Item archive/opencv/build/include opencv/include -Recurse
+          Copy-Item archive/opencv/build/x64/vc16/lib/opencv_world490.lib opencv/lib/
+          Copy-Item archive/opencv/build/x64/vc16/bin/opencv_world490.dll opencv/bin/
+          $ort = 'onnxruntime-win-x64-1.24.3'
+          Invoke-WebRequest "https://github.com/microsoft/onnxruntime/releases/download/v1.24.3/$ort.zip" -OutFile ort.zip
+          if ((Get-FileHash ort.zip).Hash -ne '4fbfb85d0e9de9bb6fb8a9866a7cb477cbad404d889b236931bf3f5d547e5f48') { throw 'ONNX Runtime checksum' }
+          Expand-Archive ort.zip -DestinationPath .
+          Copy-Item "$ort/include" onnxruntime/include -Recurse
+          Copy-Item "$ort/lib/onnxruntime.lib" onnxruntime/lib/
+          Copy-Item "$ort/lib/*.dll" onnxruntime/bin/
+      - name: Build and test the workbench
+        run: |
+          cmake --preset default "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" "-DATP_THIRD_PARTY_DIR=$env:RUNNER_TEMP/onepiece" -DBUILD_TESTING=ON
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build --preset release --parallel 4
+          if ($LASTEXITCODE) { exit 1 }
+          ctest --test-dir build -C Release --output-on-failure --no-tests=error
+      - name: Build and test the independent Qt Quick demo
+        run: |
+          cmake -S examples/qml-canny -B build-qml -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" "-DOPENCV_ROOT=$env:RUNNER_TEMP/onepiece/opencv"
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build-qml --config Release --parallel 4
+          if ($LASTEXITCODE) { exit 1 }
+          ctest --test-dir build-qml -C Release --output-on-failure --no-tests=error
