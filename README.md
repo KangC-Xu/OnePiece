@@ -21,6 +21,10 @@ Extract the archive and launch `AlgorithmTeachingPlatform.exe`. Click the yellow
 
 The cyan circle converts to a darker gray than the orange bar. The plugin keeps pixels brighter than the threshold and traces their outer boundaries. These counts apply to [the 640 × 480 sample](examples/shapes.png). The regression test loads the compiled plugins and checks each count.
 
+## More experiments
+
+[Measure simulated steps, fit a circle, or compare four datasets](experiments/README.md). Each example runs in Python without Qt. See [how a file round-trip test caught a boundary error](experiments/REVIEW.md).
+
 ## What it demonstrates
 
 | Area | Implementation |

@@ -1,0 +1,22 @@
+name: Reproduce experiments
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare Python 3.12
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/lab"
+          "$RUNNER_TEMP/lab/bin/python" -m pip install -r experiments/requirements.txt
+      - name: Replay experiments
+        run: '"$RUNNER_TEMP/lab/bin/python" experiments/check.py'
